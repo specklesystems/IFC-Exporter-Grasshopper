@@ -18,6 +18,10 @@ The exporter receives a Speckle model version, walks its nested collection tree,
 
 Objects that serve as instance definition geometry sources are automatically skipped during export — their geometry is shared via IfcRepresentationMap.
 
+<img width="2550" height="1378" alt="Screenshot 2026-03-19 165619" src="https://github.com/user-attachments/assets/a3044a39-65e6-4a6a-8c79-f27f2f3c9a98" />
+
+<img width="5479" height="2778" alt="ifc-gh" src="https://github.com/user-attachments/assets/612b0182-fbee-40af-9003-7dcfcab079cb" />
+
 ## Object Structure
 
 The exporter expects Speckle `DataObject` elements with a `properties` dict:
