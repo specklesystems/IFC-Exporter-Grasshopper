@@ -113,7 +113,7 @@ class StoreyManager:
                 products=[storey],
             )
             self._storeys[level_name] = storey
-            print(f"  🏢 Created storey: {level_name}")
+            print(f"  Created storey: {level_name}")
 
         return self._storeys[level_name]
 

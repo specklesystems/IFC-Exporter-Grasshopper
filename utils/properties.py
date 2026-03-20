@@ -14,32 +14,12 @@
 import ifcopenshell
 import ifcopenshell.api
 from specklepy.objects.base import Base
+from utils.helpers import _get
 
 
 # ---------------------------------------------------------------------------
 # Safe access helpers
 # ---------------------------------------------------------------------------
-
-def _get(obj, key, default=None):
-    """Safe access for both dicts and Speckle Base objects."""
-    if obj is None:
-        return default
-    if isinstance(obj, dict):
-        return obj.get(key, default)
-    try:
-        val = getattr(obj, key, None)
-        if val is not None:
-            return val
-    except Exception:
-        pass
-    try:
-        val = obj[key]
-        if val is not None:
-            return val
-    except Exception:
-        pass
-    return default
-
 
 def _to_dict(obj) -> dict:
     """Convert a Speckle Base object or dict to a plain dict."""
@@ -150,6 +130,20 @@ _UNIT_QTY_MAP = {
     "degree":       ("IfcQuantityCount", "CountValue"),
 }
 
+# Name keyword → IFC quantity type (used when no units are provided)
+_NAME_QTY_MAP = {
+    "length":    ("IfcQuantityLength", "LengthValue"),
+    "width":     ("IfcQuantityLength", "LengthValue"),
+    "height":    ("IfcQuantityLength", "LengthValue"),
+    "depth":     ("IfcQuantityLength", "LengthValue"),
+    "perimeter": ("IfcQuantityLength", "LengthValue"),
+    "area":      ("IfcQuantityArea",   "AreaValue"),
+    "volume":    ("IfcQuantityVolume", "VolumeValue"),
+    "volumn":    ("IfcQuantityVolume", "VolumeValue"),  # common typo
+    "weight":    ("IfcQuantityWeight", "WeightValue"),
+    "mass":      ("IfcQuantityWeight", "WeightValue"),
+}
+
 
 # ---------------------------------------------------------------------------
 # Set IFC element attributes from _properties.Attributes
@@ -240,7 +234,10 @@ def _try_float(value):
 def write_quantity_sets(ifc, element, obj):
     """Write all quantity sets from _properties.Quantities."""
     props = get_properties(obj)
-    quantities_section = _to_dict(props.get("Quantities"))
+    quantities_raw = props.get("Quantities")
+    if quantities_raw is None:
+        return
+    quantities_section = _to_dict(quantities_raw)
     if not quantities_section:
         return
 
@@ -273,14 +270,22 @@ def write_quantity_sets(ifc, element, obj):
 
             try:
                 mapping = _UNIT_QTY_MAP.get(units)
+                if not mapping:
+                    # Infer quantity type from name keywords
+                    name_lower = name.lower()
+                    for keyword, m in _NAME_QTY_MAP.items():
+                        if keyword in name_lower:
+                            mapping = m
+                            break
                 if mapping:
                     qty_type, value_attr = mapping
                     qty = ifc.create_entity(
                         qty_type, Name=name, **{value_attr: value}
                     )
                 else:
+                    # CountValue requires int
                     qty = ifc.create_entity(
-                        "IfcQuantityCount", Name=name, CountValue=value
+                        "IfcQuantityCount", Name=name, CountValue=int(value)
                     )
                 quantities.append(qty)
             except Exception as e:

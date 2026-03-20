@@ -6,7 +6,7 @@ from utils.traversal import traverse, print_tree
 from utils.mapper import classify
 from utils.geometry import mesh_to_ifc, get_display_instances, _make_placement
 from utils.instances import (
-    is_instance, instance_to_ifc, build_definition_map,
+    is_instance, is_definition_source, instance_to_ifc, build_definition_map,
     print_instance_stats, get_definition_object,
 )
 from utils.properties import (
@@ -86,6 +86,7 @@ def automate_function(
     )
     storey_manager = StoreyManager(ifc, building)
     material_manager = MaterialManager(ifc, base)
+    material_manager.build_definition_material_map(definition_map)
     type_manager = TypeManager(ifc)
 
     # ------------------------------------------------------------------ #
@@ -104,6 +105,10 @@ def automate_function(
 
         if ifc_class in SPATIAL_STRUCTURE_TYPES:
             skipped_spatial += 1
+            continue
+
+        # Skip objects that serve as instance definition geometry sources
+        if is_definition_source(obj, definition_map):
             continue
 
         # Get building storey from properties
@@ -207,6 +212,7 @@ def automate_function(
     print(f"  Storeys created    : {storey_manager.count}")
     print(f"  Levels             : {', '.join(storey_manager.names)}")
     print_instance_stats()
+    material_manager.print_stats()
     print(f"{'=' * 60}\n")
 
 def _create_element(ifc, ifc_class, name, rep, placement, storey,

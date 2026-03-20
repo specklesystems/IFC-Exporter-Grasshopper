@@ -25,6 +25,7 @@
 import ifcopenshell
 import ifcopenshell.api
 from specklepy.objects.base import Base
+from utils.helpers import _get
 
 
 def _argb_to_rgb(argb_int: int) -> tuple[float, float, float]:
@@ -34,22 +35,6 @@ def _argb_to_rgb(argb_int: int) -> tuple[float, float, float]:
     g = ((unsigned >> 8)  & 0xFF) / 255.0
     b = (unsigned         & 0xFF) / 255.0
     return r, g, b
-
-
-def _get(obj, key, default=None):
-    try:
-        val = getattr(obj, key, None)
-        if val is not None:
-            return val
-    except Exception:
-        pass
-    try:
-        val = obj[key]
-        if val is not None:
-            return val
-    except Exception:
-        pass
-    return default
 
 
 class MaterialManager:
@@ -64,6 +49,8 @@ class MaterialManager:
         self._style_map: dict[str, object] = {}
         # name → IfcSurfaceStyle (cache to avoid duplicates)
         self._style_cache: dict[str, object] = {}
+        self._apply_count = 0
+        self._miss_count = 0
         self._build(root)
 
     def _build(self, root: Base):
@@ -139,6 +126,7 @@ class MaterialManager:
         """Assign the material style to a single IFC geometry item (e.g. IfcPolygonalFaceSet)."""
         style = self.get_style(mesh_app_id)
         if style is None:
+            self._miss_count += 1
             return
         try:
             ifcopenshell.api.run(
@@ -147,5 +135,41 @@ class MaterialManager:
                 item=item,
                 style=style,
             )
+            self._apply_count += 1
         except Exception as e:
             pass  # Non-fatal — geometry still exports without colour
+
+    def build_definition_material_map(self, definition_map: dict):
+        """
+        Build a mapping from definitionId → material data by resolving which
+        InstanceProxy objects the material proxy references and finding their definitionId.
+        This handles the case where renderMaterialProxies.objects references inner
+        InstanceProxy applicationIds rather than the top-level element applicationIds.
+        """
+        by_app_id = definition_map.get("by_app_id", {})
+        self._definition_material: dict[str, tuple] = {}  # definitionId → (name, diffuse, transparency)
+
+        for app_id_key, mat_data in self._material_data.items():
+            obj = by_app_id.get(app_id_key)
+            if obj is None:
+                continue
+            def_id = _get(obj, "definitionId")
+            if def_id and isinstance(def_id, str):
+                self._definition_material[def_id.lower()] = mat_data
+
+        if self._definition_material:
+            print(f"   Material definitionId mappings: {len(self._definition_material)}")
+
+    def get_style_by_definition(self, definition_id: str):
+        """Return IfcSurfaceStyle for a definitionId (created on demand), or None."""
+        if not hasattr(self, '_definition_material'):
+            return None
+        key = str(definition_id).lower()
+        data = self._definition_material.get(key)
+        if data is None:
+            return None
+        name, diffuse, transparency = data
+        return self._get_or_create_style(name, diffuse, transparency)
+
+    def print_stats(self):
+        print(f"   Materials applied: {self._apply_count}, missed: {self._miss_count}")

@@ -21,8 +21,10 @@
 # =============================================================================
 
 import math
+import ifcopenshell.api
 from specklepy.objects.base import Base
-from utils.geometry import _get, unwrap_chunks, decode_faces, _UNIT_SCALES, build_ifc_facesets, _get_shared
+from utils.helpers import _get, MM_SCALES
+from utils.geometry import unwrap_chunks, decode_faces, build_ifc_facesets, _get_shared
 
 
 def is_instance(obj) -> bool:
@@ -40,15 +42,18 @@ def build_definition_map(root: Base) -> dict:
     Build a unified definition map that handles both formats.
 
     Returns dict with keys:
-      "by_id"       : {obj_id_lower[:32] → object}   for Revit format
-      "by_app_id"   : {applicationId_lower → object}  for Revit format
-      "ifc_proxies" : {"DEFINITION:xxx" → proxy}      for IFC format
-      "ifc_meshes"  : {meshAppId → Mesh}               for IFC format
+      "by_id"             : {obj_id_lower[:32] → object}   for Revit format
+      "by_app_id"         : {applicationId_lower → object}  for Revit format
+      "ifc_proxies"       : {"DEFINITION:xxx" → proxy}      for IFC format
+      "ifc_meshes"        : {meshAppId → Mesh}               for IFC format
+      "definition_sources": set of applicationId (lowercase) that are definition
+                            geometry sources — these should be skipped during export
     """
     by_id      = {}
     by_app_id  = {}
     ifc_proxies = {}
     ifc_meshes  = {}
+    definition_sources = set()  # applicationIds used as definition geometry (skip during export)
 
     # --- Walk entire tree for Revit format ---
     _collect_all(root, by_id, by_app_id, depth=0)
@@ -61,6 +66,11 @@ def build_definition_map(root: Base) -> dict:
             if app_id:
                 ifc_proxies[app_id] = proxy            # original case (for IFC format)
                 ifc_proxies[app_id.lower()] = proxy    # lowercase (for Revit format)
+            # Collect all objects referenced by this proxy as definition sources
+            object_ids = _get(proxy, "objects") or []
+            for oid in (object_ids if isinstance(object_ids, list) else [object_ids]):
+                if oid:
+                    definition_sources.add(str(oid).lower())
 
     elements = _get(root, "elements") or _get(root, "@elements") or []
     for child in (elements if isinstance(elements, list) else []):
@@ -75,12 +85,14 @@ def build_definition_map(root: Base) -> dict:
     print(f"   Objects indexed by appId:  {len(by_app_id)}")
     print(f"   IFC definition proxies:    {len(ifc_proxies)}")
     print(f"   IFC definition meshes:     {len(ifc_meshes)}")
+    print(f"   Definition sources:        {len(definition_sources)}")
 
     return {
-        "by_id":       by_id,
-        "by_app_id":   by_app_id,
-        "ifc_proxies": ifc_proxies,
-        "ifc_meshes":  ifc_meshes,
+        "by_id":              by_id,
+        "by_app_id":          by_app_id,
+        "ifc_proxies":        ifc_proxies,
+        "ifc_meshes":         ifc_meshes,
+        "definition_sources": definition_sources,
     }
 
 
@@ -117,11 +129,14 @@ def _collect_all(obj, by_id: dict, by_app_id: dict, depth: int):
             continue
 
 
-def _get_revit_meshes(definition_id: str, definition_map: dict) -> list:
+def _get_revit_meshes(definition_id: str, definition_map: dict) -> tuple:
     """
     Revit format:
       definitionId (64-char hex) → InstanceDefinitionProxy.applicationId
       proxy.objects[0] is a UUID applicationId → find mesh by applicationId
+
+    Returns (meshes, app_ids) where app_ids are all applicationIds encountered
+    in the resolution chain (definition objects, geometry objects) for material fallback.
     """
     from utils.geometry import get_display_meshes
 
@@ -129,19 +144,34 @@ def _get_revit_meshes(definition_id: str, definition_map: dict) -> list:
     ifc_proxies = definition_map.get("ifc_proxies", {})
     proxy = ifc_proxies.get(definition_id) or ifc_proxies.get(definition_id.lower())
     if proxy is None:
-        return []
+        return [], []
 
     # Step 2: get the mesh applicationIds from proxy.objects
     object_ids = _get(proxy, "objects") or []
     if not isinstance(object_ids, list):
         object_ids = list(object_ids)
 
-    # Step 3: look up each mesh by applicationId
+    # Step 3: look up each mesh by applicationId, collecting all encountered app IDs
     by_app_id = definition_map.get("by_app_id", {})
     meshes = []
+    encountered_app_ids = []
     for oid in object_ids:
         obj = by_app_id.get(str(oid).lower())
         if obj is not None:
+            # Collect this object's applicationId
+            obj_aid = _get(obj, "applicationId")
+            if obj_aid:
+                encountered_app_ids.append(str(obj_aid))
+            # Also collect applicationIds from displayValue items (BrepX, etc.)
+            for key in ["displayValue", "@displayValue", "_displayValue"]:
+                display = _get(obj, key)
+                if display:
+                    items = display if isinstance(display, list) else [display]
+                    for item in items:
+                        item_aid = _get(item, "applicationId")
+                        if item_aid:
+                            encountered_app_ids.append(str(item_aid))
+                    break
             # The found object may itself be a mesh, or contain displayValue meshes
             found_meshes = get_display_meshes(obj)
             if found_meshes:
@@ -149,20 +179,21 @@ def _get_revit_meshes(definition_id: str, definition_map: dict) -> list:
             else:
                 # It IS the mesh directly
                 meshes.append(obj)
-    return meshes
+    return meshes, encountered_app_ids
 
 
-def _get_ifc_meshes(definition_id: str, definition_map: dict) -> list:
+def _get_ifc_meshes(definition_id: str, definition_map: dict) -> tuple:
     """
     IFC format: definitionId = "DEFINITION:224058_mat0"
     Look up proxy → objects list → meshes from ifc_meshes dict.
+    Returns (meshes, []) — no extra app_ids needed, mesh applicationIds match directly.
     """
     ifc_proxies = definition_map.get("ifc_proxies", {})
     ifc_meshes  = definition_map.get("ifc_meshes", {})
 
     proxy = ifc_proxies.get(definition_id)
     if proxy is None:
-        return []
+        return [], []
 
     object_ids = _get(proxy, "objects") or []
     result = []
@@ -170,7 +201,7 @@ def _get_ifc_meshes(definition_id: str, definition_map: dict) -> list:
         mesh = ifc_meshes.get(str(oid))
         if mesh is not None:
             result.append(mesh)
-    return result
+    return result, []
 
 
 def _resolve_instance_scale(obj, stream_scale: float) -> float:
@@ -183,7 +214,7 @@ def _resolve_instance_scale(obj, stream_scale: float) -> float:
         try:
             units = obj[key]
             if units and isinstance(units, str):
-                s = _UNIT_SCALES.get(units.lower().strip())
+                s = MM_SCALES.get(units.lower().strip())
                 if s is not None:
                     return s
         except Exception:
@@ -206,20 +237,13 @@ _rep_map_cache: dict = {}
 _identity_placement_cache: dict[int, object] = {}
 
 
-_MM_SCALES = {
-    "mm": 1.0, "millimeter": 1.0, "millimeters": 1.0,
-    "cm": 10.0, "centimeter": 10.0,
-    "m": 1000.0, "meter": 1000.0, "meters": 1000.0,
-    "ft": 304.8, "in": 25.4,
-}
-
-
 # --------------------------------------------------------------------------- #
 # IfcRepresentationMap builder — geometry created once per definition
 # --------------------------------------------------------------------------- #
 
 def _build_rep_map(ifc, body_context, meshes: list, ifc_format: bool,
-                   material_manager=None):
+                   material_manager=None, fallback_app_ids: list = None,
+                   definition_id: str = None):
     """
     Build an IfcRepresentationMap from definition meshes.
     Geometry is in local coordinates (mm, no instance transform applied).
@@ -234,18 +258,18 @@ def _build_rep_map(ifc, body_context, meshes: list, ifc_format: bool,
         else:
             raw_verts = _get(mesh, "vertices") or []
             raw_faces = _get(mesh, "faces") or []
-            verts     = unwrap_chunks(list(raw_verts))
-            faces_raw = unwrap_chunks(list(raw_faces))
+            verts     = unwrap_chunks(raw_verts if isinstance(raw_verts, list) else list(raw_verts))
+            faces_raw = unwrap_chunks(raw_faces if isinstance(raw_faces, list) else list(raw_faces))
             if not verts or not faces_raw:
                 continue
 
             mesh_units = _get(mesh, "units") or _get(mesh, "_units") or ("m" if ifc_format else "mm")
-            ms = _MM_SCALES.get(mesh_units.lower().strip(), 1.0)
+            ms = MM_SCALES.get(mesh_units.lower().strip(), 1.0)
 
             try:
                 face_groups = decode_faces(faces_raw)
             except Exception as e:
-                print(f"  ⚠️  Instance face decode: {e}")
+                print(f"  Warning: Instance face decode: {e}")
                 continue
 
             # Scale vertices once and cache the result
@@ -260,11 +284,29 @@ def _build_rep_map(ifc, body_context, meshes: list, ifc_format: bool,
             continue
 
         # Apply material style to each faceset
+        # Try: mesh applicationId → fallback IDs → definitionId mapping
         if material_manager:
             mesh_app_id = _get(mesh, "applicationId")
+            style = None
             if mesh_app_id:
+                style = material_manager.get_style(str(mesh_app_id))
+            if not style and fallback_app_ids:
+                for fid in fallback_app_ids:
+                    style = material_manager.get_style(fid)
+                    if style:
+                        break
+            if not style and definition_id:
+                style = material_manager.get_style_by_definition(definition_id)
+            if style:
                 for fs in mesh_facesets:
-                    material_manager.apply_to_item(fs, str(mesh_app_id))
+                    try:
+                        ifcopenshell.api.run(
+                            "style.assign_item_style", ifc,
+                            item=fs, style=style,
+                        )
+                        material_manager._apply_count += 1
+                    except Exception:
+                        pass
 
         geom_items.extend(mesh_facesets)
 
@@ -387,9 +429,9 @@ def instance_to_ifc(ifc, body_context, obj: Base, definition_map: dict,
     # --- Get or build IfcRepresentationMap (cached per definition_id) ---
     if definition_id not in _rep_map_cache:
         if ifc_format:
-            meshes = _get_ifc_meshes(definition_id, definition_map)
+            meshes, extra_app_ids = _get_ifc_meshes(definition_id, definition_map)
         else:
-            meshes = _get_revit_meshes(definition_id, definition_map)
+            meshes, extra_app_ids = _get_revit_meshes(definition_id, definition_map)
 
         if not meshes:
             _stats["not_found"] += 1
@@ -397,8 +439,17 @@ def instance_to_ifc(ifc, body_context, obj: Base, definition_map: dict,
             return None, placement
 
         _stats["found"] += 1
+        # Build fallback app_id list: instance's own + definition chain IDs
+        instance_app_id = _get(obj, "applicationId")
+        fallback_ids = []
+        if instance_app_id:
+            fallback_ids.append(str(instance_app_id))
+        fallback_ids.extend(extra_app_ids)
+
         _rep_map_cache[definition_id] = _build_rep_map(
-            ifc, body_context, meshes, ifc_format, material_manager
+            ifc, body_context, meshes, ifc_format, material_manager,
+            fallback_app_ids=fallback_ids,
+            definition_id=definition_id,
         )
     else:
         # Track stats even for cached definitions
@@ -454,11 +505,19 @@ def get_definition_object(obj: Base, definition_map: dict):
     return source
 
 
+def is_definition_source(obj, definition_map: dict) -> bool:
+    """Return True if this object is a definition geometry source (should not be exported standalone)."""
+    app_id = _get(obj, "applicationId")
+    if not app_id:
+        return False
+    return str(app_id).lower() in definition_map.get("definition_sources", set())
+
+
 def print_instance_stats():
     total = _stats["found"] + _stats["not_found"]
     print(f"  Instance resolution: {_stats['found']}/{total} definitions found")
     if _stats["not_found"] > 0:
-        print(f"  ⚠️  {_stats['not_found']} instances had no definition geometry")
+        print(f"  Warning: {_stats['not_found']} instances had no definition geometry")
 
 
 def reset_caches():

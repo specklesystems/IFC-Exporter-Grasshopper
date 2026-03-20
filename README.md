@@ -6,30 +6,46 @@ A [Speckle Automate](https://automate.speckle.dev/) function that converts Speck
 
 The exporter receives a Speckle model version, walks its nested collection tree, and produces a standards-compliant IFC 4.3 file. Each Speckle object becomes an IFC element with:
 
-- Correct IFC entity classification read from `_properties.Attributes.type`
-- Tessellated geometry (IfcPolygonalFaceSet)
-- Material colours from Speckle render materials
-- All property sets cloned from `_properties.Property Sets`
-- All quantity sets cloned from `_properties.Quantities`
-- IFC type objects created from `_properties.Element Type Attributes`
-- Building storeys derived from `_properties.Building Storey`
+- Correct IFC entity classification read from `properties.Attributes.type`
+- Tessellated geometry (IfcPolygonalFaceSet) from Mesh, Brep, or BrepX objects
+- Material colours from `renderMaterialProxies` applied as IfcSurfaceStyle
+- All property sets cloned from `properties.Property Sets`
+- All quantity sets cloned from `properties.Quantities` (supports both `{name, units, value}` dicts and plain numeric values)
+- IFC type objects from `properties.Element Type Attributes` and/or `properties.Element Type Property Sets`
+- Building storeys derived from `properties.Building Storey`
 - Spatial structure (IfcProject > IfcSite > IfcBuilding > IfcBuildingStorey)
+
+Objects that serve as instance definition geometry sources are automatically skipped during export — their geometry is shared via IfcRepresentationMap.
 
 ## Object Structure
 
-The exporter expects Speckle objects with the following `_properties` layout:
+The exporter expects Speckle `DataObject` elements with a `properties` dict:
 
 ```
-_properties
+properties
 ├── Attributes                  → IFC element attributes (type, GlobalId, Name, Tag, etc.)
-├── Property Sets               → dict of {pset_name: {prop_name: value}}
-├── Quantities                  → dict of {qto_name: {qty_name: {name, units, value}}}
+├── Property Sets               → {pset_name: {prop_name: value}}
+├── Quantities                  → {qto_name: {qty_name: value_or_dict}}
 ├── Building Storey             → string, used for storey assignment
-├── Element Type Attributes     → type class, Name, GlobalId (creates IfcTypeObject)
-└── Element Type Property Sets  → property sets written on the IfcTypeObject
+├── Element Type Attributes     → (optional) type class, Name, GlobalId (creates IfcTypeObject)
+└── Element Type Property Sets  → (optional) property sets written on the IfcTypeObject
 ```
 
-The nested collection tree is expected as: `Root Collection > Collection > ... > Object`
+The nested collection tree is expected as: `Root Collection > Collection > ... > DataObject`
+
+### Type Object Handling
+
+Two formats are supported for creating IFC type objects:
+
+- **Format A** — `Element Type Attributes` contains explicit type info (`type`, `Name`, `GlobalId`, etc.) and `Element Type Property Sets` contains the type's property sets.
+- **Format B** — Only `Element Type Property Sets` exists (no `Element Type Attributes`). The type class is derived from the element class (e.g. `IfcColumn` → `IfcColumnType`).
+
+### Quantity Formats
+
+Quantities support two value formats:
+
+- **Dict format**: `{'name': 'Length', 'units': 'Millimetre', 'value': 3000}` — unit is used to select the correct IFC quantity type (IfcQuantityLength, IfcQuantityArea, IfcQuantityVolume, etc.)
+- **Plain format**: `{'Length': 3000, 'GrossVolume': 0.27}` — quantity type is inferred from name keywords (e.g. "Length" → IfcQuantityLength, "Area" → IfcQuantityArea, "Volume" → IfcQuantityVolume). Falls back to IfcQuantityCount if no keyword matches.
 
 ## Pipeline Overview
 
@@ -40,26 +56,30 @@ Speckle Model
 1. Receive version (specklepy)
     │
     ▼
-2. Build definition map (for instance geometry reuse)
+2. Build definition map (for instance geometry reuse + definition source detection)
     │
     ▼
 3. Create IFC scaffold (Project → Site → Building)
     │
     ▼
-4. Traverse collection tree
+4. Initialize material manager (parse renderMaterialProxies)
+    │
+    ▼
+5. Traverse collection tree
     │   For each leaf element:
-    │   ├── Classify → IFC entity class (from _properties.Attributes.type)
-    │   ├── Convert geometry → IfcPolygonalFaceSet
+    │   ├── Skip spatial structure types and definition geometry sources
+    │   ├── Classify → IFC entity class (from properties.Attributes.type)
+    │   ├── Convert geometry → IfcPolygonalFaceSet (with material colours)
     │   ├── Create IFC element + placement
     │   ├── Clone all properties & quantities
-    │   ├── Assign to Building Storey (from _properties.Building Storey)
-    │   └── Assign IFC type object (from Element Type Attributes)
+    │   ├── Assign to Building Storey (from properties.Building Storey)
+    │   └── Assign IFC type object
     │
     ▼
-5. Flush spatial containment & type relationships
+6. Flush spatial containment & type relationships
     │
     ▼
-6. Write .ifc file
+7. Write .ifc file
 ```
 
 ## Module Structure
@@ -67,19 +87,20 @@ Speckle Model
 | File | Purpose |
 |------|---------|
 | `main.py` | Entry point, orchestrates the full pipeline |
-| `utils/traversal.py` | Walks the Speckle collection tree (Root > Collection* > Object) |
-| `utils/mapper.py` | Reads IFC entity class from `_properties.Attributes.type` |
-| `utils/geometry.py` | Converts Speckle meshes to IfcPolygonalFaceSet geometry |
+| `utils/helpers.py` | Shared utilities: safe attribute access (`_get`) and unit scale constants |
+| `utils/traversal.py` | Walks the Speckle collection tree (Root > Collection* > DataObject) |
+| `utils/mapper.py` | Reads IFC entity class from `properties.Attributes.type` |
+| `utils/geometry.py` | Converts Speckle Mesh/Brep/BrepX geometry to IfcPolygonalFaceSet |
 | `utils/instances.py` | Handles InstanceProxy objects with shared geometry (IfcMappedItem) |
 | `utils/properties.py` | Clones all properties, quantities, and attributes into IFC entities |
-| `utils/type_manager.py` | Creates and caches IfcTypeObjects from Element Type Attributes |
+| `utils/type_manager.py` | Creates and caches IfcTypeObjects, supports both explicit and derived type classes |
 | `utils/materials.py` | Maps Speckle render materials to IfcSurfaceStyle colours |
 | `utils/writer.py` | Creates the IFC file scaffold and manages storey creation |
 | `utils/receiver.py` | Standalone Speckle model receiver utility |
 
 ## Classification
 
-IFC entity classification is read directly from `_properties.Attributes.type` on each object. For example, an object with `Attributes.type = "IfcWall"` becomes an `IfcWall` element. If the field is missing, the object falls back to `IfcBuildingElementProxy`.
+IFC entity classification is read from `properties.Attributes.type` on each object. For example, `Attributes.type = "IfcWall"` produces an `IfcWall` element. Falls back to `IfcBuildingElementProxy` if missing.
 
 For instance proxy objects without their own type, the exporter looks up the definition object's `Attributes.type`.
 
@@ -89,19 +110,24 @@ All properties are cloned generically — no source-application-specific logic:
 
 | Source | IFC Target |
 |--------|------------|
-| `_properties.Attributes` | Element attributes: GlobalId, Name, Tag, ObjectType, Description, PredefinedType |
-| `_properties.Property Sets.*` | IfcPropertySet per sub-dict (e.g. `Pset_WallCommon` → IfcPropertySet with IfcPropertySingleValue entries) |
-| `_properties.Quantities.*` | IfcElementQuantity per sub-dict, with automatic unit detection (mm → IfcQuantityLength, m² → IfcQuantityArea, m³ → IfcQuantityVolume) |
-| `_properties.Element Type Attributes` | Shared IfcTypeObject (e.g. IfcWallType), cached by GlobalId |
-| `_properties.Element Type Property Sets` | Property sets on the IfcTypeObject |
+| `properties.Attributes` | Element attributes: GlobalId, Name, Tag, ObjectType, Description, PredefinedType |
+| `properties.Property Sets.*` | IfcPropertySet per sub-dict (e.g. `Pset_WallCommon` → IfcPropertySingleValue entries) |
+| `properties.Quantities.*` | IfcElementQuantity per sub-dict, with automatic unit detection (mm → IfcQuantityLength, m² → IfcQuantityArea, m³ → IfcQuantityVolume) and name-based inference (Length, Width, Height, Area, Volume, Weight) |
+| `properties.Element Type Attributes` | Shared IfcTypeObject (e.g. IfcWallType), cached by GlobalId |
+| `properties.Element Type Property Sets` | Property sets on the IfcTypeObject |
 
 Property values are auto-typed: `bool` → IfcBoolean, `int` → IfcInteger, `float` → IfcReal, `str` → IfcLabel, `list` → comma-joined IfcLabel.
 
 ## Geometry Handling
 
-### Direct Meshes (Path B1)
+### Supported Geometry Types
 
-Objects with `displayValue` containing Mesh objects are converted directly:
+The exporter handles three geometry types found in `displayValue`:
+
+- **Mesh** — converted directly (vertices + faces)
+- **Brep / BrepX** — recursively resolved to their inner tessellated mesh representation via nested `displayValue`
+
+### Conversion Steps
 
 1. Extract vertices and faces from each mesh in `displayValue`
 2. Scale vertices to millimetres based on the mesh's unit declaration
@@ -112,6 +138,20 @@ Objects with `displayValue` containing Mesh objects are converted directly:
 ### Instance Objects (Path A / B2)
 
 Speckle `InstanceProxy` objects reference shared definition geometry via `definitionId`. Geometry is built once as an `IfcRepresentationMap`, then each instance references it via `IfcMappedItem` + `IfcCartesianTransformationOperator3DnonUniform`. This avoids duplicating vertex data across hundreds of identical elements.
+
+## Material Handling
+
+Materials are read from `root.renderMaterialProxies` and applied as `IfcSurfaceStyle` on geometry items. Each proxy contains a `RenderMaterial` (name, diffuse colour as ARGB packed int, opacity) and a list of object references.
+
+The material resolution uses a multi-strategy lookup since `renderMaterialProxies.objects` references different IDs depending on the source format:
+
+| Format | What `objects` references | Resolution strategy |
+|--------|--------------------------|-------------------|
+| **IFC format** (speckleifc) | Mesh applicationIds directly | Direct lookup by mesh applicationId |
+| **Grasshopper format** | Inner InstanceProxy applicationIds | Map via definitionId → material |
+| **Direct mesh/BrepX** | Parent DataObject applicationIds | Fall back to parent object's applicationId |
+
+IFC styles are created lazily (only when actually assigned to geometry) to avoid orphaned IfcSurfaceStyle entities.
 
 ## Function Inputs
 
