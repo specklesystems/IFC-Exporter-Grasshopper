@@ -1,0 +1,394 @@
+User Data: [
+    {'id': '34fdb59ab62f3e0780d0d6e674ed8048', 'name': 'Grasshopper Model', 'version': 3, 'elements': [
+            {'__closure': None, 'referencedId': '3613b6aed1da75447a79a5aa08fe0373', 'speckle_type': 'reference'
+            }
+        ], '__closure': {'02fd4e9236aa8203e3e9893645d23e8e': 2, '2b52c8e3ff01006ec2c709122a634dbd': 2, '3613b6aed1da75447a79a5aa08fe0373': 1, '52a623ceb08d87797a7f7ba36434da18': 2, '68c358f888cb5fa565279bff9e9f0ad2': 2, '8337f3f819140b460131af3f17367500': 2, 'a7b19942ff5bbe5dcfce155eddacf14d': 2, 'a8429dd57aed90750d47d036a77f8ada': 2, 'c8811f6522b169f1993f78a1b79e354f': 2, 'eb574c7da4393c988c49bf09c92ce8b8': 2, 'f5263a6bf3d83aafffa4af92fafdd00d': 2
+        }, 'properties': {}, 'colorProxies': [], 'speckle_type': 'Speckle.Core.Models.Collections.Collection:Speckle.Core.Models.Collections.RootCollection', 'applicationId': '315b8e08-bd7a-4468-b8f4-ddcb58eb2f24', 'collectionType': None, 'renderMaterialProxies': [
+            {'id': '243c8308077386e1b37cab7d72e85493', 'value': {'id': '4450546a61be09e86ae2b22b99f78c36', 'name': None, 'shine': 0, 'diffuse': -2994608, 'opacity': 1, 'emissive': -16777216, 'specular': -1, 'metalness': 0, 'roughness': 1, 'speckle_type': 'Objects.Other.RenderMaterial', 'applicationId': 'material_0_Color [A=255, R=210, G=78, B=80
+                    ]_Color [Black
+                    ]_0_Color [White
+                    ]'
+                }, 'objects': ['f9eea996-6497-483e-9425-9eba17cc0792', '14afade6-a327-45a4-80be-7cdf479fda67', '48984c1b-c587-47cd-b53d-224a764db435', '1ff5e839-9939-4f11-9441-7ee69084366c', '8db8e229-ea79-42e6-8b95-5c97ef673444', '6bb9c86b-7028-4471-bdae-3304c15382e7', '0212fc75-9106-4932-b695-66bafb41a791', '7b0f464b-9077-462f-8c19-f9bd73beeb55', '6d0ef043-0882-4d73-80e0-d36bff7f89b1'
+                ], 'speckle_type': 'Objects.Other.RenderMaterialProxy', 'applicationId': 'material_0_Color [A=255, R=210, G=78, B=80
+                ]_Color [Black
+                ]_0_Color [White
+                ]'
+            }
+        ], 'instanceDefinitionProxies': [
+            {'id': '045f42290314ef67fc1482cf18637d51', 'name': '2dstuff', 'objects': ['001bbd8e-b5a6-4747-b8fa-b002c352a113'
+                ], 'maxDepth': 0, 'speckle_type': 'Speckle.Core.Models.Instances.InstanceDefinitionProxy', 'applicationId': 'f480a3ac-572e-45d6-b92c-3fe2d88ff609'
+            }
+        ], 'totalChildrenCount': None
+    },
+    {'id': '02fd4e9236aa8203e3e9893645d23e8e', 'name': '', 'units': 'cm', 'maxDepth': 0, 'transform': [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1
+        ], 'properties': {'Attributes': {'id': '2341', 'Tag': '414482', 'Name': 'M_Concrete-Sq-Column', 'type': 'IfcColumn', 'GlobalId': '3lIj7B0LnBjf0mvxk2zuuc', 'ObjectType': 'Square-C40'
+            }, 'Quantities': {'Qto_ColumnBaseQuantities': {'id': 'M_40', 'Length': 3000, 'GrossVolumn': 0.27
+                }
+            }, 'Property Sets': {'Pset_ColumnCommon': {'Reference': 'M_40', 'IsExternal': 'True', 'LoadBearing': 'False'
+                }
+            }, 'Building Storey': 'Level0', 'Element Type Property Sets': {'Pset_ColumnCommon': {'IsExternal': 'True'
+                }
+            }
+        }, 'definitionId': 'f480a3ac-572e-45d6-b92c-3fe2d88ff609', 'speckle_type': 'Speckle.Core.Models.Instances.InstanceProxy', 'applicationId': 'f9eea996-6497-483e-9425-9eba17cc0792'
+    },
+    {'id': '2b52c8e3ff01006ec2c709122a634dbd', 'name': '', 'units': 'cm', 'maxDepth': 0, 'transform': [
+            1,
+            0,
+            0,
+            800,
+            0,
+            1,
+            0,
+            1600,
+            0,
+            0,
+            1,
+            3000,
+            0,
+            0,
+            0,
+            1
+        ], 'properties': {'Attributes': {'id': '2341', 'Tag': '414482', 'Name': 'M_Concrete-Sq-Column', 'type': 'IfcColumn', 'GlobalId': '3lIj7B0LnBjf0mvxk2zuuc', 'ObjectType': 'Square-C40'
+            }, 'Quantities': {'Qto_ColumnBaseQuantities': {'id': 'M_40', 'Length': 3000, 'GrossVolumn': 0.27
+                }
+            }, 'Property Sets': {'Pset_ColumnCommon': {'Reference': 'M_40', 'IsExternal': 'True', 'LoadBearing': 'False'
+                }
+            }, 'Building Storey': 'Level1', 'Element Type Property Sets': {'Pset_ColumnCommon': {'IsExternal': 'True'
+                }
+            }
+        }, 'definitionId': 'f480a3ac-572e-45d6-b92c-3fe2d88ff609', 'speckle_type': 'Speckle.Core.Models.Instances.InstanceProxy', 'applicationId': '6bb9c86b-7028-4471-bdae-3304c15382e7'
+    },
+    {'id': '3613b6aed1da75447a79a5aa08fe0373', 'name': 'Sub-Collection 1', 'elements': [
+            {'__closure': None, 'referencedId': '02fd4e9236aa8203e3e9893645d23e8e', 'speckle_type': 'reference'
+            },
+            {'__closure': None, 'referencedId': '8337f3f819140b460131af3f17367500', 'speckle_type': 'reference'
+            },
+            {'__closure': None, 'referencedId': 'a7b19942ff5bbe5dcfce155eddacf14d', 'speckle_type': 'reference'
+            },
+            {'__closure': None, 'referencedId': 'f5263a6bf3d83aafffa4af92fafdd00d', 'speckle_type': 'reference'
+            },
+            {'__closure': None, 'referencedId': '68c358f888cb5fa565279bff9e9f0ad2', 'speckle_type': 'reference'
+            },
+            {'__closure': None, 'referencedId': 'eb574c7da4393c988c49bf09c92ce8b8', 'speckle_type': 'reference'
+            },
+            {'__closure': None, 'referencedId': '2b52c8e3ff01006ec2c709122a634dbd', 'speckle_type': 'reference'
+            },
+            {'__closure': None, 'referencedId': 'a8429dd57aed90750d47d036a77f8ada', 'speckle_type': 'reference'
+            },
+            {'__closure': None, 'referencedId': 'c8811f6522b169f1993f78a1b79e354f', 'speckle_type': 'reference'
+            },
+            {'__closure': None, 'referencedId': '52a623ceb08d87797a7f7ba36434da18', 'speckle_type': 'reference'
+            }
+        ], 'topology': '0-3 1-3 2-3 ', '__closure': {'02fd4e9236aa8203e3e9893645d23e8e': 1, '2b52c8e3ff01006ec2c709122a634dbd': 1, '52a623ceb08d87797a7f7ba36434da18': 1, '68c358f888cb5fa565279bff9e9f0ad2': 1, '8337f3f819140b460131af3f17367500': 1, 'a7b19942ff5bbe5dcfce155eddacf14d': 1, 'a8429dd57aed90750d47d036a77f8ada': 1, 'c8811f6522b169f1993f78a1b79e354f': 1, 'eb574c7da4393c988c49bf09c92ce8b8': 1, 'f5263a6bf3d83aafffa4af92fafdd00d': 1
+        }, 'speckle_type': 'Speckle.Core.Models.Collections.Collection', 'applicationId': '0d054742-8287-4956-a0ba-bcebdadaa7ee', 'collectionType': None
+    },
+    {'id': '52a623ceb08d87797a7f7ba36434da18', 'name': '', 'units': 'cm', 'maxDepth': 0, 'transform': [
+            1,
+            0,
+            0,
+            1600,
+            0,
+            1,
+            0,
+            1600,
+            0,
+            0,
+            1,
+            6000,
+            0,
+            0,
+            0,
+            1
+        ], 'properties': {'Attributes': {'id': '2341', 'Tag': '414482', 'Name': 'M_Concrete-Sq-Column', 'type': 'IfcColumn', 'GlobalId': '3lIj7B0LnBjf0mvxk2zuuc', 'ObjectType': 'Square-C40'
+            }, 'Quantities': {'Qto_ColumnBaseQuantities': {'id': 'M_40', 'Length': 3000, 'GrossVolumn': 0.27
+                }
+            }, 'Property Sets': {'Pset_ColumnCommon': {'Reference': 'M_40', 'IsExternal': 'True', 'LoadBearing': 'False'
+                }
+            }, 'Building Storey': 'Level2', 'Element Type Property Sets': {'Pset_ColumnCommon': {'IsExternal': 'True'
+                }
+            }
+        }, 'definitionId': 'f480a3ac-572e-45d6-b92c-3fe2d88ff609', 'speckle_type': 'Speckle.Core.Models.Instances.InstanceProxy', 'applicationId': '6d0ef043-0882-4d73-80e0-d36bff7f89b1'
+    },
+    {'id': '68c358f888cb5fa565279bff9e9f0ad2', 'name': '', 'units': 'cm', 'maxDepth': 0, 'transform': [
+            1,
+            0,
+            0,
+            800,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            3000,
+            0,
+            0,
+            0,
+            1
+        ], 'properties': {'Attributes': {'id': '2341', 'Tag': '414482', 'Name': 'M_Concrete-Sq-Column', 'type': 'IfcColumn', 'GlobalId': '3lIj7B0LnBjf0mvxk2zuuc', 'ObjectType': 'Square-C40'
+            }, 'Quantities': {'Qto_ColumnBaseQuantities': {'id': 'M_40', 'Length': 3000, 'GrossVolumn': 0.27
+                }
+            }, 'Property Sets': {'Pset_ColumnCommon': {'Reference': 'M_40', 'IsExternal': 'True', 'LoadBearing': 'False'
+                }
+            }, 'Building Storey': 'Level1', 'Element Type Property Sets': {'Pset_ColumnCommon': {'IsExternal': 'True'
+                }
+            }
+        }, 'definitionId': 'f480a3ac-572e-45d6-b92c-3fe2d88ff609', 'speckle_type': 'Speckle.Core.Models.Instances.InstanceProxy', 'applicationId': '1ff5e839-9939-4f11-9441-7ee69084366c'
+    },
+    {'id': '8337f3f819140b460131af3f17367500', 'area': 0, 'bbox': None, 'name': '', 'units': 'cm', 'closed': True, 'domain': {'id': 'd8d1433909fb59a39f68add928b6c6cb', 'end': 1452.3539364174444, 'start': 0, 'speckle_type': 'Objects.Primitive.Interval', 'applicationId': None
+        }, 'length': 1452.3539364174444, 'segments': [
+            {'id': '2a53ab8190fdfd471a4fc40de8b7cfd1', 'end': {'x': 314, 'y': 0, 'z': 0, 'id': '5e36a92a5b1bd770e3b3498afee7a020', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                }, 'bbox': None, 'start': {'x': 86, 'y': 0, 'z': 0, 'id': '13f192aab1715fe46ce1e9894f559c47', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                }, 'units': 'cm', 'domain': {'id': 'cd1e347341b2fdfe05cdc7e162030d0b', 'end': 228, 'start': 0, 'speckle_type': 'Objects.Primitive.Interval', 'applicationId': None
+                }, 'length': 228, 'speckle_type': 'Objects.Geometry.Line', 'applicationId': None
+            },
+            {'id': 'c53395b2b10123431324d2ba4dda7b50', 'bbox': {'id': '646491fbda16d7c6e87bebace9bca820', 'area': 14792, 'plane': {'id': 'b9661b771cb4091c7985e24072bb8f99', 'xdir': {'x': 1, 'y': 0, 'z': 0, 'id': 'e5642698411042d5b4f01740c0181175', 'bbox': None, 'units': 'cm', 'speckle_type': 'Objects.Geometry.Vector', 'applicationId': None
+                        }, 'ydir': {'x': 0, 'y': 1, 'z': 0, 'id': 'a74c24ffed0ab761ca0850152d74f103', 'bbox': None, 'units': 'cm', 'speckle_type': 'Objects.Geometry.Vector', 'applicationId': None
+                        }, 'units': 'cm', 'normal': {'x': 0, 'y': 0, 'z': 1, 'id': 'b914dfcf182d58607a97f9818496691d', 'bbox': None, 'units': 'cm', 'speckle_type': 'Objects.Geometry.Vector', 'applicationId': None
+                        }, 'origin': {'x': 0, 'y': 0, 'z': 0, 'id': '6c70614c9f2ebd32c169f52e23a04fbf', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                        }, 'speckle_type': 'Objects.Geometry.Plane', 'applicationId': None
+                    }, 'units': 'cm', 'xSize': {'id': '67575b21c01426dbb7db1e401d5c6ce0', 'end': 400, 'start': 314, 'speckle_type': 'Objects.Primitive.Interval', 'applicationId': None
+                    }, 'ySize': {'id': '139092bcab18d041bc2b3b4f07908b5a', 'end': 86, 'start': 0, 'speckle_type': 'Objects.Primitive.Interval', 'applicationId': None
+                    }, 'zSize': {'id': '000e6a5831ce9aa0b9612614601aa86b', 'end': 0, 'start': 0, 'speckle_type': 'Objects.Primitive.Interval', 'applicationId': None
+                    }, 'volume': 0, 'speckle_type': 'Objects.Geometry.Box', 'applicationId': None
+                }, 'plane': {'id': 'c1d272cc9d1efbb010363524cbeb59c2', 'xdir': {'x': -1.3219399735071649e-15, 'y': -1, 'z': 0, 'id': 'cc8bd0226417fd5e1e9943d9addb5b4a', 'bbox': None, 'units': 'cm', 'speckle_type': 'Objects.Geometry.Vector', 'applicationId': None
+                    }, 'ydir': {'x': 1, 'y': -1.3219399735071649e-15, 'z': 0, 'id': '99f13453930320d90244bf0f0d933b0d', 'bbox': None, 'units': 'cm', 'speckle_type': 'Objects.Geometry.Vector', 'applicationId': None
+                    }, 'units': 'cm', 'normal': {'x': 0, 'y': 0, 'z': 1, 'id': 'b914dfcf182d58607a97f9818496691d', 'bbox': None, 'units': 'cm', 'speckle_type': 'Objects.Geometry.Vector', 'applicationId': None
+                    }, 'origin': {'x': 314.0000000000001, 'y': 85.99999999999989, 'z': 0, 'id': '2a24b4c76322b3aacea562c7077736ed', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                    }, 'speckle_type': 'Objects.Geometry.Plane', 'applicationId': None
+                }, 'units': 'cm', 'domain': {'id': 'ff31a8e0e7b84dbc2852b2c632835e33', 'end': 135.08848410436116, 'start': 0, 'speckle_type': 'Objects.Primitive.Interval', 'applicationId': None
+                }, 'length': 135.08848410436116, 'radius': 85.99999999999989, 'measure': 1.5707963267948992, 'endPoint': {'x': 400, 'y': 86, 'z': 0, 'id': 'f1f5727576aa37fb893e127e51c696bf', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                }, 'midPoint': {'x': 374.8111831820431, 'y': 25.18881681795688, 'z': 0, 'id': 'f66a1cc7820a970053afdb0cfe150c2b', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                }, 'startPoint': {'x': 314, 'y': 0, 'z': 0, 'id': '5e36a92a5b1bd770e3b3498afee7a020', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                }, 'speckle_type': 'Objects.Geometry.Arc', 'applicationId': None
+            },
+            {'id': '5d79cd7f50d6da7f4f03a9d73ec3d9f0', 'end': {'x': 400, 'y': 314, 'z': 0, 'id': '972e682e64e39316165bccdd7064af49', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                }, 'bbox': None, 'start': {'x': 400, 'y': 86, 'z': 0, 'id': 'f1f5727576aa37fb893e127e51c696bf', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                }, 'units': 'cm', 'domain': {'id': 'cd1e347341b2fdfe05cdc7e162030d0b', 'end': 228, 'start': 0, 'speckle_type': 'Objects.Primitive.Interval', 'applicationId': None
+                }, 'length': 228, 'speckle_type': 'Objects.Geometry.Line', 'applicationId': None
+            },
+            {'id': 'ddddb9cd7b47422856043378ffa25f55', 'bbox': {'id': '70b70d5c45803b52c7e32bff23541843', 'area': 14791.99999999998, 'plane': {'id': 'b9661b771cb4091c7985e24072bb8f99', 'xdir': {'x': 1, 'y': 0, 'z': 0, 'id': 'e5642698411042d5b4f01740c0181175', 'bbox': None, 'units': 'cm', 'speckle_type': 'Objects.Geometry.Vector', 'applicationId': None
+                        }, 'ydir': {'x': 0, 'y': 1, 'z': 0, 'id': 'a74c24ffed0ab761ca0850152d74f103', 'bbox': None, 'units': 'cm', 'speckle_type': 'Objects.Geometry.Vector', 'applicationId': None
+                        }, 'units': 'cm', 'normal': {'x': 0, 'y': 0, 'z': 1, 'id': 'b914dfcf182d58607a97f9818496691d', 'bbox': None, 'units': 'cm', 'speckle_type': 'Objects.Geometry.Vector', 'applicationId': None
+                        }, 'origin': {'x': 0, 'y': 0, 'z': 0, 'id': '6c70614c9f2ebd32c169f52e23a04fbf', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                        }, 'speckle_type': 'Objects.Geometry.Plane', 'applicationId': None
+                    }, 'units': 'cm', 'xSize': {'id': '67575b21c01426dbb7db1e401d5c6ce0', 'end': 400, 'start': 314, 'speckle_type': 'Objects.Primitive.Interval', 'applicationId': None
+                    }, 'ySize': {'id': '0937eb18914c0839931b4ee8344cc743', 'end': 399.9999999999999, 'start': 314, 'speckle_type': 'Objects.Primitive.Interval', 'applicationId': None
+                    }, 'zSize': {'id': '000e6a5831ce9aa0b9612614601aa86b', 'end': 0, 'start': 0, 'speckle_type': 'Objects.Primitive.Interval', 'applicationId': None
+                    }, 'volume': 0, 'speckle_type': 'Objects.Geometry.Box', 'applicationId': None
+                }, 'plane': {'id': '33b44853350b90ba826ed4bff07f74ac', 'xdir': {'x': 1, 'y': 0, 'z': 0, 'id': 'e5642698411042d5b4f01740c0181175', 'bbox': None, 'units': 'cm', 'speckle_type': 'Objects.Geometry.Vector', 'applicationId': None
+                    }, 'ydir': {'x': 0, 'y': 1, 'z': 0, 'id': 'a74c24ffed0ab761ca0850152d74f103', 'bbox': None, 'units': 'cm', 'speckle_type': 'Objects.Geometry.Vector', 'applicationId': None
+                    }, 'units': 'cm', 'normal': {'x': 0, 'y': 0, 'z': 1, 'id': 'b914dfcf182d58607a97f9818496691d', 'bbox': None, 'units': 'cm', 'speckle_type': 'Objects.Geometry.Vector', 'applicationId': None
+                    }, 'origin': {'x': 314.0000000000001, 'y': 314, 'z': 0, 'id': '1edc94b63286f3263f6cd319cdea6874', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                    }, 'speckle_type': 'Objects.Geometry.Plane', 'applicationId': None
+                }, 'units': 'cm', 'domain': {'id': '0e17bec00b0fb71de25bd620542528a8', 'end': 135.08848410436104, 'start': 0, 'speckle_type': 'Objects.Primitive.Interval', 'applicationId': None
+                }, 'length': 135.08848410436104, 'radius': 85.99999999999989, 'measure': 1.570796326794898, 'endPoint': {'x': 314, 'y': 399.9999999999999, 'z': 0, 'id': 'aa73c80f7099f766508c429ca7f7c049', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                }, 'midPoint': {'x': 374.81118318204307, 'y': 374.81118318204307, 'z': 0, 'id': '916d7ecb5cc11c292653678f366a0dce', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                }, 'startPoint': {'x': 400, 'y': 314, 'z': 0, 'id': '972e682e64e39316165bccdd7064af49', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                }, 'speckle_type': 'Objects.Geometry.Arc', 'applicationId': None
+            },
+            {'id': '4c6a78b95e5fcb80c22add2ab203d174', 'end': {'x': 86, 'y': 400, 'z': 0, 'id': 'c38190449d3f935a16c05385f5dd9ff0', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                }, 'bbox': None, 'start': {'x': 314, 'y': 399.9999999999999, 'z': 0, 'id': 'aa73c80f7099f766508c429ca7f7c049', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                }, 'units': 'cm', 'domain': {'id': 'cd1e347341b2fdfe05cdc7e162030d0b', 'end': 228, 'start': 0, 'speckle_type': 'Objects.Primitive.Interval', 'applicationId': None
+                }, 'length': 228, 'speckle_type': 'Objects.Geometry.Line', 'applicationId': None
+            },
+            {'id': '528a313951093db36dd2b3cfcf10ac03', 'bbox': {'id': '4f07082d6f71610f6b9430af98539864', 'area': 14791.999999999995, 'plane': {'id': 'b9661b771cb4091c7985e24072bb8f99', 'xdir': {'x': 1, 'y': 0, 'z': 0, 'id': 'e5642698411042d5b4f01740c0181175', 'bbox': None, 'units': 'cm', 'speckle_type': 'Objects.Geometry.Vector', 'applicationId': None
+                        }, 'ydir': {'x': 0, 'y': 1, 'z': 0, 'id': 'a74c24ffed0ab761ca0850152d74f103', 'bbox': None, 'units': 'cm', 'speckle_type': 'Objects.Geometry.Vector', 'applicationId': None
+                        }, 'units': 'cm', 'normal': {'x': 0, 'y': 0, 'z': 1, 'id': 'b914dfcf182d58607a97f9818496691d', 'bbox': None, 'units': 'cm', 'speckle_type': 'Objects.Geometry.Vector', 'applicationId': None
+                        }, 'origin': {'x': 0, 'y': 0, 'z': 0, 'id': '6c70614c9f2ebd32c169f52e23a04fbf', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                        }, 'speckle_type': 'Objects.Geometry.Plane', 'applicationId': None
+                    }, 'units': 'cm', 'xSize': {'id': '60fb5c265c45c1e742293a1408eebd5e', 'end': 86, 'start': 2.842170943040401e-14, 'speckle_type': 'Objects.Primitive.Interval', 'applicationId': None
+                    }, 'ySize': {'id': '67575b21c01426dbb7db1e401d5c6ce0', 'end': 400, 'start': 314, 'speckle_type': 'Objects.Primitive.Interval', 'applicationId': None
+                    }, 'zSize': {'id': '000e6a5831ce9aa0b9612614601aa86b', 'end': 0, 'start': 0, 'speckle_type': 'Objects.Primitive.Interval', 'applicationId': None
+                    }, 'volume': 0, 'speckle_type': 'Objects.Geometry.Box', 'applicationId': None
+                }, 'plane': {'id': 'e6309b915773b4760040b0780d39ae6a', 'xdir': {'x': -3.304849933767908e-16, 'y': 1, 'z': 0, 'id': '516786f30ebb560fd0d0d4a08f5480d6', 'bbox': None, 'units': 'cm', 'speckle_type': 'Objects.Geometry.Vector', 'applicationId': None
+                    }, 'ydir': {'x': -1, 'y': -3.304849933767908e-16, 'z': 0, 'id': '86c78a2b248f5657eca66f25da703e27', 'bbox': None, 'units': 'cm', 'speckle_type': 'Objects.Geometry.Vector', 'applicationId': None
+                    }, 'units': 'cm', 'normal': {'x': 0, 'y': 0, 'z': 1, 'id': 'b914dfcf182d58607a97f9818496691d', 'bbox': None, 'units': 'cm', 'speckle_type': 'Objects.Geometry.Vector', 'applicationId': None
+                    }, 'origin': {'x': 86.00000000000003, 'y': 314, 'z': 0, 'id': '46c1110cbfb32dcd6d7b4ad36a6ea5e6', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                    }, 'speckle_type': 'Objects.Geometry.Plane', 'applicationId': None
+                }, 'units': 'cm', 'domain': {'id': 'ee46a19db905bc93fb0a8488442584b6', 'end': 135.08848410436107, 'start': 0, 'speckle_type': 'Objects.Primitive.Interval', 'applicationId': None
+                }, 'length': 135.08848410436107, 'radius': 86, 'measure': 1.5707963267948961, 'endPoint': {'x': 2.842170943040401e-14, 'y': 314, 'z': 0, 'id': '6b544465d25084da5ec0c9d1b6fb59f8', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                }, 'midPoint': {'x': 25.188816817956933, 'y': 374.81118318204307, 'z': 0, 'id': '6145f8f80ede99159cd28c09c8407812', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                }, 'startPoint': {'x': 86, 'y': 400, 'z': 0, 'id': 'c38190449d3f935a16c05385f5dd9ff0', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                }, 'speckle_type': 'Objects.Geometry.Arc', 'applicationId': None
+            },
+            {'id': '074ecdc4702d62925874ad44572b94dd', 'end': {'x': 0, 'y': 86, 'z': 0, 'id': '8ce2dde674d79cf97e354a21760c06a3', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                }, 'bbox': None, 'start': {'x': 2.842170943040401e-14, 'y': 314, 'z': 0, 'id': '6b544465d25084da5ec0c9d1b6fb59f8', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                }, 'units': 'cm', 'domain': {'id': 'cd1e347341b2fdfe05cdc7e162030d0b', 'end': 228, 'start': 0, 'speckle_type': 'Objects.Primitive.Interval', 'applicationId': None
+                }, 'length': 228, 'speckle_type': 'Objects.Geometry.Line', 'applicationId': None
+            },
+            {'id': 'd9416cf401551630fde7e1a438c5704b', 'bbox': {'id': '338bb17957daa275067666c2e8e5612c', 'area': 14792, 'plane': {'id': 'b9661b771cb4091c7985e24072bb8f99', 'xdir': {'x': 1, 'y': 0, 'z': 0, 'id': 'e5642698411042d5b4f01740c0181175', 'bbox': None, 'units': 'cm', 'speckle_type': 'Objects.Geometry.Vector', 'applicationId': None
+                        }, 'ydir': {'x': 0, 'y': 1, 'z': 0, 'id': 'a74c24ffed0ab761ca0850152d74f103', 'bbox': None, 'units': 'cm', 'speckle_type': 'Objects.Geometry.Vector', 'applicationId': None
+                        }, 'units': 'cm', 'normal': {'x': 0, 'y': 0, 'z': 1, 'id': 'b914dfcf182d58607a97f9818496691d', 'bbox': None, 'units': 'cm', 'speckle_type': 'Objects.Geometry.Vector', 'applicationId': None
+                        }, 'origin': {'x': 0, 'y': 0, 'z': 0, 'id': '6c70614c9f2ebd32c169f52e23a04fbf', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                        }, 'speckle_type': 'Objects.Geometry.Plane', 'applicationId': None
+                    }, 'units': 'cm', 'xSize': {'id': '139092bcab18d041bc2b3b4f07908b5a', 'end': 86, 'start': 0, 'speckle_type': 'Objects.Primitive.Interval', 'applicationId': None
+                    }, 'ySize': {'id': '139092bcab18d041bc2b3b4f07908b5a', 'end': 86, 'start': 0, 'speckle_type': 'Objects.Primitive.Interval', 'applicationId': None
+                    }, 'zSize': {'id': '000e6a5831ce9aa0b9612614601aa86b', 'end': 0, 'start': 0, 'speckle_type': 'Objects.Primitive.Interval', 'applicationId': None
+                    }, 'volume': 0, 'speckle_type': 'Objects.Geometry.Box', 'applicationId': None
+                }, 'plane': {'id': 'c5c55636af89e2ef88a1ce8bac726ff1', 'xdir': {'x': -1, 'y': 3.304849933767909e-16, 'z': 0, 'id': '792ae2f3f2a9c57b079976754ad2cc1a', 'bbox': None, 'units': 'cm', 'speckle_type': 'Objects.Geometry.Vector', 'applicationId': None
+                    }, 'ydir': {'x': -3.304849933767909e-16, 'y': -1, 'z': 0, 'id': '92b8a48e36b6af9e0891a69526ad565b', 'bbox': None, 'units': 'cm', 'speckle_type': 'Objects.Geometry.Vector', 'applicationId': None
+                    }, 'units': 'cm', 'normal': {'x': 0, 'y': 0, 'z': 1, 'id': 'b914dfcf182d58607a97f9818496691d', 'bbox': None, 'units': 'cm', 'speckle_type': 'Objects.Geometry.Vector', 'applicationId': None
+                    }, 'origin': {'x': 85.99999999999997, 'y': 85.99999999999997, 'z': 0, 'id': 'd3ec5dd9ffac610686d8287f8b1b4299', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                    }, 'speckle_type': 'Objects.Geometry.Plane', 'applicationId': None
+                }, 'units': 'cm', 'domain': {'id': '12280f5df1a216096d7649924b4a0a32', 'end': 135.08848410436113, 'start': 0, 'speckle_type': 'Objects.Primitive.Interval', 'applicationId': None
+                }, 'length': 135.08848410436113, 'radius': 85.99999999999997, 'measure': 1.5707963267948974, 'endPoint': {'x': 86, 'y': 0, 'z': 0, 'id': '13f192aab1715fe46ce1e9894f559c47', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                }, 'midPoint': {'x': 25.188816817956898, 'y': 25.188816817956905, 'z': 0, 'id': 'd5c3c7f3a7c664bfe4d112859002b56b', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                }, 'startPoint': {'x': 0, 'y': 86, 'z': 0, 'id': '8ce2dde674d79cf97e354a21760c06a3', 'units': 'cm', 'speckle_type': 'Objects.Geometry.Point', 'applicationId': None
+                }, 'speckle_type': 'Objects.Geometry.Arc', 'applicationId': None
+            }
+        ], 'properties': {}, 'speckle_type': 'Objects.Geometry.Polycurve', 'applicationId': '001bbd8e-b5a6-4747-b8fa-b002c352a113'
+    },
+    {'id': 'a7b19942ff5bbe5dcfce155eddacf14d', 'name': '', 'units': 'cm', 'maxDepth': 0, 'transform': [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            800,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1
+        ], 'properties': {'Attributes': {'id': '2341', 'Tag': '414482', 'Name': 'M_Concrete-Sq-Column', 'type': 'IfcColumn', 'GlobalId': '3lIj7B0LnBjf0mvxk2zuuc', 'ObjectType': 'Square-C40'
+            }, 'Quantities': {'Qto_ColumnBaseQuantities': {'id': 'M_40', 'Length': 3000, 'GrossVolumn': 0.27
+                }
+            }, 'Property Sets': {'Pset_ColumnCommon': {'Reference': 'M_40', 'IsExternal': 'True', 'LoadBearing': 'False'
+                }
+            }, 'Building Storey': 'Level0', 'Element Type Property Sets': {'Pset_ColumnCommon': {'IsExternal': 'True'
+                }
+            }
+        }, 'definitionId': 'f480a3ac-572e-45d6-b92c-3fe2d88ff609', 'speckle_type': 'Speckle.Core.Models.Instances.InstanceProxy', 'applicationId': '14afade6-a327-45a4-80be-7cdf479fda67'
+    },
+    {'id': 'a8429dd57aed90750d47d036a77f8ada', 'name': '', 'units': 'cm', 'maxDepth': 0, 'transform': [
+            1,
+            0,
+            0,
+            1600,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            6000,
+            0,
+            0,
+            0,
+            1
+        ], 'properties': {'Attributes': {'id': '2341', 'Tag': '414482', 'Name': 'M_Concrete-Sq-Column', 'type': 'IfcColumn', 'GlobalId': '3lIj7B0LnBjf0mvxk2zuuc', 'ObjectType': 'Square-C40'
+            }, 'Quantities': {'Qto_ColumnBaseQuantities': {'id': 'M_40', 'Length': 3000, 'GrossVolumn': 0.27
+                }
+            }, 'Property Sets': {'Pset_ColumnCommon': {'Reference': 'M_40', 'IsExternal': 'True', 'LoadBearing': 'False'
+                }
+            }, 'Building Storey': 'Level2', 'Element Type Property Sets': {'Pset_ColumnCommon': {'IsExternal': 'True'
+                }
+            }
+        }, 'definitionId': 'f480a3ac-572e-45d6-b92c-3fe2d88ff609', 'speckle_type': 'Speckle.Core.Models.Instances.InstanceProxy', 'applicationId': '0212fc75-9106-4932-b695-66bafb41a791'
+    },
+    {'id': 'c8811f6522b169f1993f78a1b79e354f', 'name': '', 'units': 'cm', 'maxDepth': 0, 'transform': [
+            1,
+            0,
+            0,
+            1600,
+            0,
+            1,
+            0,
+            800,
+            0,
+            0,
+            1,
+            6000,
+            0,
+            0,
+            0,
+            1
+        ], 'properties': {'Attributes': {'id': '2341', 'Tag': '414482', 'Name': 'M_Concrete-Sq-Column', 'type': 'IfcColumn', 'GlobalId': '3lIj7B0LnBjf0mvxk2zuuc', 'ObjectType': 'Square-C40'
+            }, 'Quantities': {'Qto_ColumnBaseQuantities': {'id': 'M_40', 'Length': 3000, 'GrossVolumn': 0.27
+                }
+            }, 'Property Sets': {'Pset_ColumnCommon': {'Reference': 'M_40', 'IsExternal': 'True', 'LoadBearing': 'False'
+                }
+            }, 'Building Storey': 'Level2', 'Element Type Property Sets': {'Pset_ColumnCommon': {'IsExternal': 'True'
+                }
+            }
+        }, 'definitionId': 'f480a3ac-572e-45d6-b92c-3fe2d88ff609', 'speckle_type': 'Speckle.Core.Models.Instances.InstanceProxy', 'applicationId': '7b0f464b-9077-462f-8c19-f9bd73beeb55'
+    },
+    {'id': 'eb574c7da4393c988c49bf09c92ce8b8', 'name': '', 'units': 'cm', 'maxDepth': 0, 'transform': [
+            1,
+            0,
+            0,
+            800,
+            0,
+            1,
+            0,
+            800,
+            0,
+            0,
+            1,
+            3000,
+            0,
+            0,
+            0,
+            1
+        ], 'properties': {'Attributes': {'id': '2341', 'Tag': '414482', 'Name': 'M_Concrete-Sq-Column', 'type': 'IfcColumn', 'GlobalId': '3lIj7B0LnBjf0mvxk2zuuc', 'ObjectType': 'Square-C40'
+            }, 'Quantities': {'Qto_ColumnBaseQuantities': {'id': 'M_40', 'Length': 3000, 'GrossVolumn': 0.27
+                }
+            }, 'Property Sets': {'Pset_ColumnCommon': {'Reference': 'M_40', 'IsExternal': 'True', 'LoadBearing': 'False'
+                }
+            }, 'Building Storey': 'Level1', 'Element Type Property Sets': {'Pset_ColumnCommon': {'IsExternal': 'True'
+                }
+            }
+        }, 'definitionId': 'f480a3ac-572e-45d6-b92c-3fe2d88ff609', 'speckle_type': 'Speckle.Core.Models.Instances.InstanceProxy', 'applicationId': '8db8e229-ea79-42e6-8b95-5c97ef673444'
+    },
+    {'id': 'f5263a6bf3d83aafffa4af92fafdd00d', 'name': '', 'units': 'cm', 'maxDepth': 0, 'transform': [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1600,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1
+        ], 'properties': {'Attributes': {'id': '2341', 'Tag': '414482', 'Name': 'M_Concrete-Sq-Column', 'type': 'IfcColumn', 'GlobalId': '3lIj7B0LnBjf0mvxk2zuuc', 'ObjectType': 'Square-C40'
+            }, 'Quantities': {'Qto_ColumnBaseQuantities': {'id': 'M_40', 'Length': 3000, 'GrossVolumn': 0.27
+                }
+            }, 'Property Sets': {'Pset_ColumnCommon': {'Reference': 'M_40', 'IsExternal': 'True', 'LoadBearing': 'False'
+                }
+            }, 'Building Storey': 'Level0', 'Element Type Property Sets': {'Pset_ColumnCommon': {'IsExternal': 'True'
+                }
+            }
+        }, 'definitionId': 'f480a3ac-572e-45d6-b92c-3fe2d88ff609', 'speckle_type': 'Speckle.Core.Models.Instances.InstanceProxy', 'applicationId': '48984c1b-c587-47cd-b53d-224a764db435'
+    }
+]

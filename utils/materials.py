@@ -122,6 +122,22 @@ class MaterialManager:
         self._style_map[key] = style
         return style
 
+    def get_style_with_fallbacks(self, primary_app_id: str = None,
+                                  fallback_app_ids: list = None,
+                                  definition_id: str = None):
+        """3-tier style lookup: primary → fallbacks → definition mapping."""
+        style = None
+        if primary_app_id:
+            style = self.get_style(primary_app_id)
+        if not style and fallback_app_ids:
+            for fid in fallback_app_ids:
+                style = self.get_style(fid)
+                if style:
+                    break
+        if not style and definition_id:
+            style = self.get_style_by_definition(definition_id)
+        return style
+
     def apply_to_item(self, item, mesh_app_id: str):
         """Assign the material style to a single IFC geometry item (e.g. IfcPolygonalFaceSet)."""
         style = self.get_style(mesh_app_id)

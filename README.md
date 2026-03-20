@@ -7,7 +7,8 @@ A [Speckle Automate](https://automate.speckle.dev/) function that converts Speck
 The exporter receives a Speckle model version, walks its nested collection tree, and produces a standards-compliant IFC 4.3 file. Each Speckle object becomes an IFC element with:
 
 - Correct IFC entity classification read from `properties.Attributes.type`
-- Tessellated geometry (IfcPolygonalFaceSet) from Mesh, Brep, or BrepX objects
+- Tessellated 3D geometry (IfcPolygonalFaceSet) from Mesh, Brep, or BrepX objects
+- 2D curve geometry (IfcIndexedPolyCurve) from Polycurve, Line, Arc, Polyline objects
 - Material colours from `renderMaterialProxies` applied as IfcSurfaceStyle
 - All property sets cloned from `properties.Property Sets`
 - All quantity sets cloned from `properties.Quantities` (supports both `{name, units, value}` dicts and plain numeric values)
@@ -69,7 +70,7 @@ Speckle Model
     │   For each leaf element:
     │   ├── Skip spatial structure types and definition geometry sources
     │   ├── Classify → IFC entity class (from properties.Attributes.type)
-    │   ├── Convert geometry → IfcPolygonalFaceSet (with material colours)
+    │   ├── Convert geometry → IfcPolygonalFaceSet or IfcIndexedPolyCurve (with material colours)
     │   ├── Create IFC element + placement
     │   ├── Clone all properties & quantities
     │   ├── Assign to Building Storey (from properties.Building Storey)
@@ -91,6 +92,7 @@ Speckle Model
 | `utils/traversal.py` | Walks the Speckle collection tree (Root > Collection* > DataObject) |
 | `utils/mapper.py` | Reads IFC entity class from `properties.Attributes.type` |
 | `utils/geometry.py` | Converts Speckle Mesh/Brep/BrepX geometry to IfcPolygonalFaceSet |
+| `utils/curves.py` | Converts Speckle 2D curve geometry (Polycurve, Line, Arc) to IfcIndexedPolyCurve |
 | `utils/instances.py` | Handles InstanceProxy objects with shared geometry (IfcMappedItem) |
 | `utils/properties.py` | Clones all properties, quantities, and attributes into IFC entities |
 | `utils/type_manager.py` | Creates and caches IfcTypeObjects, supports both explicit and derived type classes |
@@ -122,12 +124,20 @@ Property values are auto-typed: `bool` → IfcBoolean, `int` → IfcInteger, `fl
 
 ### Supported Geometry Types
 
-The exporter handles three geometry types found in `displayValue`:
+The exporter handles geometry found in `displayValue` or directly on the object:
 
+**3D Geometry (Mesh)**
 - **Mesh** — converted directly (vertices + faces)
 - **Brep / BrepX** — recursively resolved to their inner tessellated mesh representation via nested `displayValue`
 
-### Conversion Steps
+**2D Geometry (Curves)**
+- **Polycurve** — segments (Line, Arc, Polyline) converted to `IfcIndexedPolyCurve` with `IfcLineIndex` / `IfcArcIndex`
+- **Line** — start/end points → `IfcLineIndex`
+- **Arc** — start/mid/end points → `IfcArcIndex`
+
+Curves are typically found wrapped inside `DataObject.displayValue`, following the same pattern as meshes. The exporter checks for curves as a fallback when no mesh or instance geometry is found.
+
+### 3D Mesh Conversion
 
 1. Extract vertices and faces from each mesh in `displayValue`
 2. Scale vertices to millimetres based on the mesh's unit declaration
@@ -135,9 +145,17 @@ The exporter handles three geometry types found in `displayValue`:
 4. Build `IfcPolygonalFaceSet` with `IfcCartesianPointList3D` + `IfcIndexedPolygonalFace`
 5. Compute bounding box origin for `IfcLocalPlacement`, offset vertices relative to it
 
+### 2D Curve Conversion
+
+1. Extract curve segments from the object or its `displayValue`
+2. Parse each segment type (Line → start/end, Arc → start/mid/end, Polyline → point sequence)
+3. Deduplicate points via snap grid (0.01mm tolerance)
+4. Build `IfcIndexedPolyCurve` with `IfcCartesianPointList3D` + `IfcLineIndex` / `IfcArcIndex` segments
+5. Compute bounding box origin for placement, offset points relative to it
+
 ### Instance Objects (Path A / B2)
 
-Speckle `InstanceProxy` objects reference shared definition geometry via `definitionId`. Geometry is built once as an `IfcRepresentationMap`, then each instance references it via `IfcMappedItem` + `IfcCartesianTransformationOperator3DnonUniform`. This avoids duplicating vertex data across hundreds of identical elements.
+Speckle `InstanceProxy` objects reference shared definition geometry via `definitionId`. Geometry is built once as an `IfcRepresentationMap`, then each instance references it via `IfcMappedItem` + `IfcCartesianTransformationOperator3DnonUniform`. This avoids duplicating vertex/curve data across hundreds of identical elements. Both mesh and curve definitions are supported.
 
 ## Material Handling
 

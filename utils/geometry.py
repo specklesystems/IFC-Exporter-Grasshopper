@@ -348,7 +348,7 @@ def mesh_to_ifc(
     # Pass 1: unpack and scale vertices once per mesh, compute origin
     #         incrementally without accumulating all vertices in memory.
     # ------------------------------------------------------------------ #
-    mesh_cache = []   # [(verts_list, ms, scaled)] or None per mesh
+    mesh_cache = []   # [scaled_verts_list] or None per mesh
     xmin = ymin = zmin = float("inf")
     xmax = ymax = float("-inf")
     has_verts = False
@@ -361,7 +361,7 @@ def mesh_to_ifc(
             continue
         ms = _resolve_scale(mesh, obj_scale)
         scaled = [float(v) * ms for v in verts]
-        mesh_cache.append((verts, ms, scaled))
+        mesh_cache.append(scaled)
         has_verts = True
 
         # Update bounding box from this mesh's scaled vertices
@@ -385,10 +385,9 @@ def mesh_to_ifc(
     # ------------------------------------------------------------------ #
     geom_items = []
 
-    for mesh, cached in zip(meshes, mesh_cache):
-        if cached is None:
+    for mesh, scaled in zip(meshes, mesh_cache):
+        if scaled is None:
             continue
-        verts, ms, scaled = cached
         raw_faces = _get(mesh, "faces") or []
         faces_raw = unwrap_chunks(raw_faces if isinstance(raw_faces, list) else list(raw_faces))
 

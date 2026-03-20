@@ -12,6 +12,7 @@ from utils.instances import (
 from utils.properties import (
     get_building_storey, get_element_name, write_all_properties,
 )
+from utils.curves import curve_to_ifc
 from utils.writer import create_ifc_scaffold, StoreyManager
 from utils.type_manager import TypeManager
 from utils.materials import MaterialManager
@@ -23,7 +24,7 @@ SPATIAL_STRUCTURE_TYPES = {
     "IfcGrid", "IfcAnnotation",
 }
 
-from pydantic import Field, SecretStr
+from pydantic import Field
 from speckle_automate import (
     AutomateBase,
     AutomationContext,
@@ -147,6 +148,7 @@ def automate_function(
             # Path B: Normal object — may have:
             #   B1. Direct mesh geometry in displayValue
             #   B2. Instance objects in displayValue
+            #   B3. Curve geometry (Polycurve, Line, Arc)
             # ------------------------------------------------------------------ #
 
             # B1: Mesh geometry
@@ -180,7 +182,20 @@ def automate_function(
                 instance_count += 1
                 total += 1
 
-            # Track if neither path produced geometry
+            # B3: Curve geometry (Polycurve, Line, Arc) — fallback if no mesh/instances
+            if not rep and not nested_instances:
+                rep, placement = curve_to_ifc(
+                    ifc, body_context, obj, scale=1.0,
+                    material_manager=material_manager,
+                )
+                if rep:
+                    element = _create_element(ifc, ifc_class, name, rep, placement,
+                                              storey, storey_manager=storey_manager)
+                    write_all_properties(ifc, element, obj)
+                    type_manager.assign(element, obj, ifc_class)
+                    total += 1
+
+            # Track if no path produced geometry
             if not rep and not nested_instances:
                 no_geometry += 1
 
@@ -202,6 +217,12 @@ def automate_function(
 
     ifc.write(ifc_filename)
     print(f"\nIFC file written: {ifc_filename}")
+    try:
+        automate_context.mark_run_success("Success! You can download the IF file below.")
+        automate_context.store_file_result(f"./{ifc_filename}")
+    except Exception as e:
+        print(f"  ⚠️  Could not upload file result (network issue?): {e}")
+        automate_context.mark_run_failed(f"Something went wrong when storing file result. Exception detail: {e}") 
 
     print(f"\n{'=' * 60}")
     print(f"  Export complete!")

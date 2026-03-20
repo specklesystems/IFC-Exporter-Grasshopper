@@ -24,7 +24,8 @@ import math
 import ifcopenshell.api
 from specklepy.objects.base import Base
 from utils.helpers import _get, MM_SCALES
-from utils.geometry import unwrap_chunks, decode_faces, build_ifc_facesets, _get_shared
+from utils.geometry import unwrap_chunks, decode_faces, build_ifc_facesets, _get_shared, _is_mesh
+from utils.curves import is_curve, build_curve_rep_map
 
 
 def is_instance(obj) -> bool:
@@ -129,6 +130,21 @@ def _collect_all(obj, by_id: dict, by_app_id: dict, depth: int):
             continue
 
 
+def _get_definition_source_object(definition_id: str, definition_map: dict):
+    """Resolve the first source object referenced by a definition proxy."""
+    ifc_proxies = definition_map.get("ifc_proxies", {})
+    proxy = ifc_proxies.get(definition_id) or ifc_proxies.get(definition_id.lower())
+    if proxy is None:
+        return None
+    object_ids = _get(proxy, "objects") or []
+    if not isinstance(object_ids, list):
+        object_ids = list(object_ids)
+    if not object_ids:
+        return None
+    by_app_id = definition_map.get("by_app_id", {})
+    return by_app_id.get(str(object_ids[0]).lower())
+
+
 def _get_revit_meshes(definition_id: str, definition_map: dict) -> tuple:
     """
     Revit format:
@@ -176,8 +192,8 @@ def _get_revit_meshes(definition_id: str, definition_map: dict) -> tuple:
             found_meshes = get_display_meshes(obj)
             if found_meshes:
                 meshes.extend(found_meshes)
-            else:
-                # It IS the mesh directly
+            elif _is_mesh(obj):
+                # Object itself is a mesh (no displayValue wrapping)
                 meshes.append(obj)
     return meshes, encountered_app_ids
 
@@ -287,16 +303,11 @@ def _build_rep_map(ifc, body_context, meshes: list, ifc_format: bool,
         # Try: mesh applicationId → fallback IDs → definitionId mapping
         if material_manager:
             mesh_app_id = _get(mesh, "applicationId")
-            style = None
-            if mesh_app_id:
-                style = material_manager.get_style(str(mesh_app_id))
-            if not style and fallback_app_ids:
-                for fid in fallback_app_ids:
-                    style = material_manager.get_style(fid)
-                    if style:
-                        break
-            if not style and definition_id:
-                style = material_manager.get_style_by_definition(definition_id)
+            style = material_manager.get_style_with_fallbacks(
+                primary_app_id=str(mesh_app_id) if mesh_app_id else None,
+                fallback_app_ids=fallback_app_ids,
+                definition_id=definition_id,
+            )
             if style:
                 for fs in mesh_facesets:
                     try:
@@ -433,12 +444,6 @@ def instance_to_ifc(ifc, body_context, obj: Base, definition_map: dict,
         else:
             meshes, extra_app_ids = _get_revit_meshes(definition_id, definition_map)
 
-        if not meshes:
-            _stats["not_found"] += 1
-            _rep_map_cache[definition_id] = None
-            return None, placement
-
-        _stats["found"] += 1
         # Build fallback app_id list: instance's own + definition chain IDs
         instance_app_id = _get(obj, "applicationId")
         fallback_ids = []
@@ -446,11 +451,31 @@ def instance_to_ifc(ifc, body_context, obj: Base, definition_map: dict,
             fallback_ids.append(str(instance_app_id))
         fallback_ids.extend(extra_app_ids)
 
-        _rep_map_cache[definition_id] = _build_rep_map(
-            ifc, body_context, meshes, ifc_format, material_manager,
-            fallback_app_ids=fallback_ids,
-            definition_id=definition_id,
-        )
+        rep_map_result = None
+        if meshes:
+            rep_map_result = _build_rep_map(
+                ifc, body_context, meshes, ifc_format, material_manager,
+                fallback_app_ids=fallback_ids,
+                definition_id=definition_id,
+            )
+
+        # If no mesh geometry produced, try curve geometry from the definition object
+        if rep_map_result is None:
+            curve_obj = _get_definition_source_object(definition_id, definition_map)
+            if curve_obj and is_curve(curve_obj):
+                curve_scale = _resolve_instance_scale(curve_obj, 1.0)
+                rep_map_result = build_curve_rep_map(
+                    ifc, body_context, curve_obj, scale=curve_scale,
+                    material_manager=material_manager,
+                    fallback_app_ids=fallback_ids,
+                    definition_id=definition_id,
+                )
+
+        _rep_map_cache[definition_id] = rep_map_result
+        if rep_map_result is not None:
+            _stats["found"] += 1
+        else:
+            _stats["not_found"] += 1
     else:
         # Track stats even for cached definitions
         if _rep_map_cache[definition_id] is not None:
@@ -488,21 +513,7 @@ def get_definition_object(obj: Base, definition_map: dict):
     definition_id = _get(obj, "definitionId") or ""
     if not definition_id:
         return None
-
-    ifc_proxies = definition_map.get("ifc_proxies", {})
-    proxy = ifc_proxies.get(definition_id) or ifc_proxies.get(definition_id.lower())
-    if proxy is None:
-        return None
-
-    object_ids = _get(proxy, "objects") or []
-    if not isinstance(object_ids, list):
-        object_ids = list(object_ids)
-    if not object_ids:
-        return None
-
-    by_app_id = definition_map.get("by_app_id", {})
-    source = by_app_id.get(str(object_ids[0]).lower())
-    return source
+    return _get_definition_source_object(definition_id, definition_map)
 
 
 def is_definition_source(obj, definition_map: dict) -> bool:
