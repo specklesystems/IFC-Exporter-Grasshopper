@@ -36,3 +36,11 @@ MM_SCALES = {
     "ft": 304.8,  "foot": 304.8,        "feet": 304.8,
     "in": 25.4,   "inch": 25.4,         "inches": 25.4,
 }
+
+
+def resolve_scale(obj, fallback: float) -> float:
+    """Resolve unit scale: obj.units → fallback."""
+    units = _get(obj, "units")
+    if units and isinstance(units, str):
+        return MM_SCALES.get(units.lower().strip(), fallback)
+    return fallback

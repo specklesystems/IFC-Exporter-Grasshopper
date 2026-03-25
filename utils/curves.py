@@ -15,7 +15,7 @@
 import ifcopenshell
 import ifcopenshell.api
 from specklepy.objects.base import Base
-from utils.helpers import _get, MM_SCALES
+from utils.helpers import _get, resolve_scale as _resolve_scale
 from utils.geometry import _get_shared, _make_placement
 
 
@@ -27,14 +27,6 @@ def is_curve(obj) -> bool:
     """Return True if this object is a Speckle curve type."""
     speckle_type = _get(obj, "speckle_type") or ""
     return any(ct in speckle_type for ct in _CURVE_TYPES)
-
-
-def _resolve_scale(obj, fallback: float) -> float:
-    """Resolve unit scale for a curve object."""
-    units = _get(obj, "units")
-    if units and isinstance(units, str):
-        return MM_SCALES.get(units.lower().strip(), fallback)
-    return fallback
 
 
 def _point_coords(pt, scale: float) -> tuple:
@@ -183,7 +175,9 @@ def build_ifc_curve(ifc, points: list, segments: list):
     if not points or not segments:
         return None
 
-    point_list = ifc.createIfcCartesianPointList3D(points)
+    # Round coordinates for smaller IFC file size (0.001mm precision)
+    rounded = [[round(p[0], 3), round(p[1], 3), round(p[2], 3)] for p in points]
+    point_list = ifc.createIfcCartesianPointList3D(rounded)
 
     ifc_segments = []
     for seg_type, indices in segments:

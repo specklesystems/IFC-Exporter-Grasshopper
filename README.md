@@ -96,12 +96,12 @@ Speckle Model
 | File | Purpose |
 |------|---------|
 | `main.py` | Entry point, orchestrates the full pipeline |
-| `utils/helpers.py` | Shared utilities: safe attribute access (`_get`) and unit scale constants |
+| `utils/helpers.py` | Shared utilities: safe attribute access (`_get`), unit scale constants, and `resolve_scale` |
 | `utils/traversal.py` | Walks the Speckle collection tree (Root > Collection* > DataObject) |
 | `utils/mapper.py` | Reads IFC entity class from `properties.Attributes.type` |
 | `utils/geometry.py` | Converts Speckle Mesh/Brep/BrepX geometry to IfcPolygonalFaceSet |
 | `utils/curves.py` | Converts Speckle 2D curve geometry (Polycurve, Line, Arc) to IfcIndexedPolyCurve |
-| `utils/instances.py` | Handles InstanceProxy objects with shared geometry (IfcMappedItem) |
+| `utils/instances.py` | Handles InstanceProxy objects with shared geometry (IfcMappedItem), content-based geometry dedup |
 | `utils/properties.py` | Clones all properties, quantities, and attributes into IFC entities |
 | `utils/type_manager.py` | Creates and caches IfcTypeObjects, supports both explicit and derived type classes |
 | `utils/materials.py` | Maps Speckle render materials to IfcSurfaceStyle colours |
@@ -150,20 +150,24 @@ Curves are typically found wrapped inside `DataObject.displayValue`, following t
 1. Extract vertices and faces from each mesh in `displayValue`
 2. Scale vertices to millimetres based on the mesh's unit declaration
 3. Deduplicate vertices via snap grid (0.01mm tolerance) to avoid IFC GEM111 errors
-4. Build `IfcPolygonalFaceSet` with `IfcCartesianPointList3D` + `IfcIndexedPolygonalFace`
-5. Compute bounding box origin for `IfcLocalPlacement`, offset vertices relative to it
+4. Round coordinates to 0.001mm precision for compact IFC file output
+5. Build `IfcPolygonalFaceSet` with `IfcCartesianPointList3D` + `IfcIndexedPolygonalFace`
+6. Compute bounding box origin for `IfcLocalPlacement`, offset vertices relative to it
 
 ### 2D Curve Conversion
 
 1. Extract curve segments from the object or its `displayValue`
 2. Parse each segment type (Line → start/end, Arc → start/mid/end, Polyline → point sequence)
 3. Deduplicate points via snap grid (0.01mm tolerance)
-4. Build `IfcIndexedPolyCurve` with `IfcCartesianPointList3D` + `IfcLineIndex` / `IfcArcIndex` segments
-5. Compute bounding box origin for placement, offset points relative to it
+4. Round coordinates to 0.001mm precision for compact IFC file output
+5. Build `IfcIndexedPolyCurve` with `IfcCartesianPointList3D` + `IfcLineIndex` / `IfcArcIndex` segments
+6. Compute bounding box origin for placement, offset points relative to it
 
 ### Instance Objects (Path A / B2)
 
 Speckle `InstanceProxy` objects reference shared definition geometry via `definitionId`. Geometry is built once as an `IfcRepresentationMap`, then each instance references it via `IfcMappedItem` + `IfcCartesianTransformationOperator3DnonUniform`. This avoids duplicating vertex/curve data across hundreds of identical elements. Both mesh and curve definitions are supported.
+
+**Content-based geometry deduplication**: Instance definitions with identical vertex/face data and materials are detected via MD5 content hashing and share a single `IfcRepresentationMap`, even if they have different `definitionId`s. Direction vectors for transform operators are also cached and reused across instances.
 
 ## Material Handling
 

@@ -13,7 +13,7 @@
 
 import ifcopenshell
 from specklepy.objects.base import Base
-from utils.helpers import _get, MM_SCALES as _UNIT_SCALES
+from utils.helpers import _get, resolve_scale as _resolve_scale
 
 
 # --------------------------------------------------------------------------- #
@@ -76,6 +76,13 @@ def build_ifc_facesets(ifc, verts_scaled: list, face_groups: list) -> list:
     if not valid_faces or not deduped_verts:
         return []
 
+    # Round vertex coordinates to reduce IFC text file size
+    # 3 decimal places = 0.001mm precision (more than sufficient)
+    for v in deduped_verts:
+        v[0] = round(v[0], 3)
+        v[1] = round(v[1], 3)
+        v[2] = round(v[2], 3)
+
     # Build IFC entities
     try:
         point_list = ifc.createIfcCartesianPointList3D(deduped_verts)
@@ -125,14 +132,6 @@ def unwrap_chunks(raw) -> list:
             except Exception:
                 pass
     return result
-
-
-def _resolve_scale(obj, stream_scale: float) -> float:
-    """Resolve unit scale: obj.units → stream fallback."""
-    units = _get(obj, "units")
-    if units and isinstance(units, str):
-        return _UNIT_SCALES.get(units.lower().strip(), stream_scale)
-    return stream_scale
 
 
 # --------------------------------------------------------------------------- #
@@ -264,36 +263,6 @@ def decode_faces(faces_raw: list) -> list:
 # Bounding box + placement
 # --------------------------------------------------------------------------- #
 
-def compute_origin(flat_verts: list) -> tuple:
-    """
-    Compute placement origin from scaled vertex list (mm).
-    X, Y = bounding box centroid
-    Z = minimum Z (bottom face of element — more natural for IFC)
-    Single-pass to avoid creating 3 sliced copies of a large list.
-    """
-    x0 = flat_verts[0]
-    y0 = flat_verts[1]
-    z0 = flat_verts[2]
-    xmin = xmax = x0
-    ymin = ymax = y0
-    zmin = z0
-    for i in range(3, len(flat_verts) - 2, 3):
-        x = flat_verts[i]
-        y = flat_verts[i + 1]
-        z = flat_verts[i + 2]
-        if x < xmin:
-            xmin = x
-        elif x > xmax:
-            xmax = x
-        if y < ymin:
-            ymin = y
-        elif y > ymax:
-            ymax = y
-        if z < zmin:
-            zmin = z
-    return (xmin + xmax) / 2.0, (ymin + ymax) / 2.0, zmin
-
-
 # Cache for shared IFC direction/point entities (keyed by ifc file id)
 _shared_entities: dict[int, dict] = {}
 
@@ -313,7 +282,7 @@ def _get_shared(ifc):
 def _make_placement(ifc, x: float, y: float, z: float):
     """Create an IfcLocalPlacement at absolute world coordinates (metres)."""
     shared = _get_shared(ifc)
-    origin = ifc.createIfcCartesianPoint([x, y, z])
+    origin = ifc.createIfcCartesianPoint([round(x, 3), round(y, 3), round(z, 3)])
     a2p    = ifc.createIfcAxis2Placement3D(origin, shared["z_axis"], shared["x_axis"])
     return ifc.createIfcLocalPlacement(PlacementRelTo=None, RelativePlacement=a2p)
 
