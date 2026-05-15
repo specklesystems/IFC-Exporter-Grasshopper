@@ -247,6 +247,7 @@ def write_quantity_sets(ifc, element, obj):
             continue
 
         quantities = []
+        text_props = {}
         for qty_key, qty_entry in qto_dict.items():
             if qty_key == "id":
                 continue
@@ -261,6 +262,8 @@ def write_quantity_sets(ifc, element, obj):
             else:
                 value = _try_float(qty_entry)
                 if value is None:
+                    # Non-numeric string — write as property set fallback
+                    text_props[qty_key] = qty_entry
                     continue
                 name = qty_key
                 units = ""
@@ -300,6 +303,27 @@ def write_quantity_sets(ifc, element, obj):
                 qto.Quantities = quantities
             except Exception as e:
                 print(f"  Warning: {qto_name}: {e}")
+
+        if text_props:
+            ifc_props = []
+            for prop_name, prop_value in text_props.items():
+                try:
+                    nominal = _make_ifc_value(ifc, prop_value)
+                    ifc_props.append(ifc.create_entity(
+                        "IfcPropertySingleValue",
+                        Name=str(prop_name),
+                        NominalValue=nominal,
+                    ))
+                except Exception:
+                    continue
+            if ifc_props:
+                try:
+                    pset = ifcopenshell.api.run(
+                        "pset.add_pset", ifc, product=element, name=qto_name
+                    )
+                    pset.HasProperties = ifc_props
+                except Exception as e:
+                    print(f"  Warning: {qto_name} (text fallback): {e}")
 
 
 # ---------------------------------------------------------------------------
